@@ -1,3 +1,20 @@
+* Structure projet provisoire
+src/
+    main.cpp            // Setup/loop
+    Renderer.h/.cpp     // Sprite plein écran, chargement PNG, couches
+    Tamagotchi.h/.cpp   // Stats (faim, soif, sommeil, joie), logique du temps
+    Scene.h             // Interface commune : update(), draw(), onTouch()
+    SceneHome.cpp       // Maison
+    SceneVillage.cpp    // Plus tard
+    Save.h/.cpp         // Sauvegarde des stats
+data/                   // images PNG, copiées dans la mémoire flash
+    bg_home.png
+    tama_idle.png
+
+
+
+
+
 
 // Code de calibrag
 #include <Arduino.h>

@@ -1,28 +1,34 @@
 #include <Arduino.h>
-#include <TFT_eSPI.h>
+#include "Renderer.h"
+#include "Tamagotchi.h"
+#include "SceneHome.h"
 
-TFT_eSPI tft = TFT_eSPI();
+Tamagotchi tama;
+SceneHome* home = nullptr;
+Scene* current = nullptr;
+uint32_t lastMs = 0;
 
-uint16_t calData[5] = {467, 342, 251, 3506, 7}; // Calibration suite au script de calibration
-
+// Setup : initialise le Serial, l'écran et le buffer plein écran, crée la scène d'accueil et entre dedans
 void setup() {
   Serial.begin(115200);
-  tft.init();
-  tft.setRotation(1); // Paysage 320x240
-  tft.setTouch(calData);
-  tft.fillScreen(TFT_BLACK);
+  delay(300);
+  Renderer::begin();
 
-  tft.fillRect(0, 0, 107, 60, TFT_RED); // fillRect(x, y, w, h, color) avec x et y les coordonnées du coin supérieur gauche, w et h la largeur et la hauteur du rectangle
-  tft.fillRect(107, 0, 107, 60, TFT_GREEN);
-  tft.fillRect(214, 0, 106, 60, TFT_BLUE);
-
-  tft.setTextColor(TFT_WHITE, TFT_BLACK);
-  tft.drawString("Hello tamagotchi !", 20, 100, 4); // drawString("texte", x, y, taille) avec x et y les coordonnées du coin supérieur gauche du texte et taille la taille du texte (1 à 4)
+  home = new SceneHome(tama);
+  current = home;
+  current->enter();
+  lastMs = millis();
 }
 
+// Boucle principale : met à jour les jauges, dessine la scène et envoie le buffer à l'écran
 void loop() {
-  uint16_t x, y;
-  if (tft.getTouch(&x, &y)) {
-    tft.fillCircle(x, y, 3, TFT_YELLOW);   // Dessiner là où l'écran est touché
-  }
+  uint32_t now = millis();
+  uint32_t dt = now - lastMs;
+  lastMs = now;
+
+  current->update(dt);
+  current->draw();
+  Renderer::present();
+
+  delay(33); // ~30 images/s
 }
